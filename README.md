@@ -8,7 +8,7 @@ the same way as the other workflow actions, with no code.
 Published by **[Mien Trung Soft](https://mientrungsoft.com/?utm_source=github&utm_medium=readme&utm_campaign=mts_webhook)**:
 SuiteCRM consulting, implementation and plugins.
 
-[![Download](https://img.shields.io/github/v/release/anhnhatuit/MTS_SuiteCRM_Webhook?label=download)](https://github.com/anhnhatuit/MTS_SuiteCRM_Webhook/releases)
+[![Download](https://img.shields.io/badge/download-v1.0.0-1565c0)](https://github.com/anhnhatuit/MTS_SuiteCRM_Webhook/raw/main/dist/MTS_Webhook_1.0.0.zip)
 [![SuiteCRM 8](https://img.shields.io/badge/SuiteCRM-8.x-1565c0)](https://suitecrm.com)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE.txt)
 [![Donate via PayPal](https://img.shields.io/badge/donate-PayPal-0070ba)](https://paypal.me/nhatthieu)
@@ -101,7 +101,8 @@ Typical uses:
 
 ## Installation
 
-1. Download `MTS_Webhook_<version>.zip` from the [Releases page](https://github.com/anhnhatuit/MTS_SuiteCRM_Webhook/releases).
+1. Download the installable package **[MTS_Webhook_1.0.0.zip](https://github.com/anhnhatuit/MTS_SuiteCRM_Webhook/raw/main/dist/MTS_Webhook_1.0.0.zip)** (folder [`dist/`](dist/)).
+   Do not use GitHub's "Source code" archive: it cannot be installed with Module Loader.
 2. In SuiteCRM, go to **Admin → Module Loader**, upload the ZIP and click **Install**.
    The installer runs a Quick Repair and Rebuild for you.
 3. Go to **Admin → Workflow Manager**, create or edit a workflow, click **Add Action** and select **Call Webhook**.

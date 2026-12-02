@@ -15,7 +15,8 @@
 2. Run the tests in the instance: `php custom/modules/AOW_Actions/actions/MTS_Webhook_tests/run_tests.php` (needs python3 + openssl).
 3. `./sync_from_instance.sh /path/to/suitecrm8` — copies all package files (never the encryption key).
 4. Bump `version` + `published_date` in `manifest.base.php`, add a `CHANGELOG.md` entry.
-5. `php build.php` → `MTS_Webhook_<version>.zip`.
+5. `php build.php` → `MTS_Webhook_<version>.zip`, then copy it to `dist/` (the only zip tracked in git) and update
+   the download links in `README.md`.
 
 ## Tests (`tests/MTS_Webhook_tests`)
 
