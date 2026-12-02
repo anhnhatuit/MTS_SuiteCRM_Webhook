@@ -84,8 +84,9 @@ Typical uses:
 - `webhook-id` and `webhook-timestamp` headers on every request, so the receiver can drop duplicates
 - Optional payload signing: **[Standard Webhooks](https://www.standardwebhooks.com/)** (`webhook-signature`,
   compatible with Svix-style verification) or an **HMAC-SHA256 header** (GitHub style, `sha256=<hex>`)
-- Credentials (passwords, tokens, secrets) are **encrypted at rest with AES-256-GCM**. A saved secret is never
-  shown in the form again.
+- Credentials (passwords, tokens, API keys, signing secrets) and custom header values are **encrypted at rest with
+  AES-256-GCM**. Saved passwords, tokens, API keys and secrets are masked in the form and never shown again. Custom
+  header values are shown as entered, so put tokens in the *Authentication* section rather than in a custom header.
 - Redirects are not followed, and only `http`/`https` URLs are allowed
 
 ### Result
@@ -103,11 +104,35 @@ Typical uses:
 1. Download `MTS_Webhook_<version>.zip` from the [Releases page](https://github.com/anhnhatuit/MTS_SuiteCRM_Webhook/releases).
 2. In SuiteCRM, go to **Admin → Module Loader**, upload the ZIP and click **Install**.
    The installer runs a Quick Repair and Rebuild for you.
-3. Open **Workflows**, create or edit a workflow, and add an action of type **Call Webhook**.
+3. Go to **Admin → Workflow Manager**, create or edit a workflow, click **Add Action** and select **Call Webhook**.
 
 > **Back up the encryption key.** On first use the add-on creates
 > `public/legacy/custom/include/MTS_Webhook/encryption_key.php`. Include it in your backups. Without it, the saved
 > credentials can no longer be decrypted and must be entered again. Uninstalling the add-on does not delete it.
+
+### Upgrade
+
+Install the new ZIP with **Admin → Module Loader**, the same way as a first install. Your workflows, their
+Call Webhook settings and the encryption key are kept.
+
+### Uninstall
+
+1. **First deactivate or delete every workflow that uses the Call Webhook action.** SuiteCRM does not skip an action
+   whose code has been removed: a remaining active workflow causes an error when it runs.
+2. Go to **Admin → Module Loader** and uninstall *MTS Webhook*.
+
+The encryption key file is kept, so the saved credentials still work if you install the add-on again.
+
+### Troubleshooting
+
+- **"Call Webhook" is not in the action list:** run **Admin → Repair → Quick Repair and Rebuild**, then reload the
+  workflow.
+- **The action shows *Failed*:** the reason (HTTP status, response, connection error) is written to `suitecrm.log`
+  with the prefix `MTS_Webhook:`.
+- **Nothing happens with *Only in the Scheduler*:** the SuiteCRM cron job must be running, see
+  *Admin → Schedulers*.
+- **"cannot decrypt a stored secret" in the log:** the encryption key file was changed or lost. Restore it from a
+  backup, or enter the credentials again.
 
 ## Quick start: SuiteCRM → n8n
 
@@ -126,7 +151,7 @@ The form looks like the screenshot at the top of this page.
 
 **4. Set authentication and signing.** Pick the authentication type that your endpoint expects (here: API key in
 the `X-API-Key` header), add custom headers if needed and, optionally, a **Standard Webhooks** signature with a
-secret. Saved secrets are stored encrypted and are not shown again.
+secret. Saved passwords, tokens and secrets are stored encrypted and are not shown again.
 
 ![Call Webhook authentication, custom headers and Standard Webhooks signature settings](docs/images/call-webhook-auth-signature.png)
 
