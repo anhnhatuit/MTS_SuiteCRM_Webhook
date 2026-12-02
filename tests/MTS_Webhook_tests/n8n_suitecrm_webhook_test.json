@@ -1,0 +1,415 @@
+{
+  "name": "SuiteCRM Webhook Test (MTS)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "suitecrm-mts/basic",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true
+        },
+        "multipleMethods": true,
+        "httpMethod": [
+          "GET",
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE",
+          "HEAD"
+        ],
+        "authentication": "basicAuth"
+      },
+      "id": "a3040d6c-c300-4a65-8870-acf88bd97ef8",
+      "name": "Basic Auth (6 methods)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7505b7e4-295e-47b0-a580-029500c00fe7",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "",
+          "name": "MTS Test - Basic Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "suitecrm-mts/api-key",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true
+        },
+        "httpMethod": "POST",
+        "authentication": "headerAuth"
+      },
+      "id": "7e8fcb30-449e-4199-9e19-dfdfe8033e4d",
+      "name": "API Key header",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "c19bc8bc-83eb-486d-9761-eac3884397cb",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "MTS Test - API Key header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "suitecrm-mts/bearer",
+        "responseMode": "onReceived",
+        "options": {},
+        "httpMethod": "POST",
+        "authentication": "headerAuth"
+      },
+      "id": "7e7c6b53-dad5-415f-83a4-5f80e33ccbd3",
+      "name": "Bearer token",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "39157511-fae8-4a07-95fa-6857d3e772e7",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "MTS Test - Bearer token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "suitecrm-mts/jwt",
+        "responseMode": "onReceived",
+        "options": {},
+        "httpMethod": "POST",
+        "authentication": "jwtAuth"
+      },
+      "id": "47fb2b99-f9f9-4c4f-b6d7-d2f6fda26981",
+      "name": "JWT",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        600
+      ],
+      "webhookId": "64b67aa9-e9a9-42ff-9074-41ce03f8ccc8",
+      "credentials": {
+        "jwtAuth": {
+          "id": "",
+          "name": "MTS Test - JWT"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "suitecrm-mts/oauth/hook",
+        "responseMode": "onReceived",
+        "options": {},
+        "httpMethod": "POST",
+        "authentication": "headerAuth"
+      },
+      "id": "7240c264-038c-4f49-bf54-aecc5859ca60",
+      "name": "OAuth2 protected (Bearer)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        800
+      ],
+      "webhookId": "c1f90064-1b17-408b-952e-5c1d0001988e",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "MTS Test - Bearer token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "suitecrm-mts/query",
+        "responseMode": "responseNode",
+        "options": {},
+        "httpMethod": "POST"
+      },
+      "id": "e6389ccf-4a7e-4697-a9d9-6a46facab5f8",
+      "name": "API Key in query",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1000
+      ],
+      "webhookId": "344ad859-e452-40c8-80b3-728aab2108b7"
+    },
+    {
+      "parameters": {
+        "path": "suitecrm-mts/oauth/token",
+        "responseMode": "responseNode",
+        "options": {},
+        "httpMethod": "POST"
+      },
+      "id": "d2cf6619-6812-484c-8183-e4125c68a7a5",
+      "name": "OAuth2 token endpoint",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1250
+      ],
+      "webhookId": "3c89e58a-bfa6-4928-b01e-dda08a9b3d0f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node \"Check request\" (Run Once for All Items).\n// Checks each request sent by the SuiteCRM \"[MTS Webhook Test]\" workflows (create_test_workflows.php)\n// and outputs { case, passed, problems, ... }. Authentication itself is enforced by the Webhook nodes.\n// Secrets must match create_test_workflows.php.\nconst STANDARD_SECRET = 'whsec_' + Buffer.from('mts-n8n-test-secret-2026').toString('base64');\nconst HMAC_SECRET = 'hmac-test-secret';\n\nlet crypto = null;\ntry { crypto = require('crypto'); } catch (e) { /* signature checks become \"not verifiable\" */ }\n\nconst EXPECT = {\n  '01-basic-post-fields': { method: 'POST', type: 'json', record: ['firstName', 'lastName', 'email', 'mobile', 'account', 'createdAt'] },\n  '02-basic-get-query': { method: 'GET', type: 'query', record: ['firstName', 'lastName'] },\n  '03-basic-put-form-hmac': { method: 'PUT', type: 'form', signature: 'hmac' },\n  '04-basic-patch-all-fields': { method: 'PATCH', type: 'json', minFields: 20 },\n  '05-basic-delete-event': { method: 'DELETE', type: 'json', event: 'contact.removed' },\n  '06-basic-head-query': { method: 'HEAD', type: 'query', record: ['lastName'] },\n  '07-apikey-relationships-signed': { method: 'POST', type: 'json', signature: 'standard', relationships: ['account', 'opportunities'] },\n  '08-bearer': { method: 'POST', type: 'json', record: ['lastName'] },\n  '09-jwt': { method: 'POST', type: 'json', record: ['lastName'] },\n  '10-oauth2-client-credentials': { method: 'POST', type: 'json', record: ['lastName'] },\n  '11-apikey-query': { method: 'POST', type: 'json', record: ['lastName'] },\n};\n\nasync function rawBody(item, index) {\n  // With the Webhook \"Raw Body\" option the exact bytes are in binary \"data\".\n  try {\n    if (item.binary && item.binary.data) {\n      return (await this.helpers.getBinaryDataBuffer(index, 'data')).toString('utf8');\n    }\n  } catch (e) { /* fall back below */ }\n  const body = item.json.body;\n  if (body === undefined || body === null || (typeof body === 'object' && Object.keys(body).length === 0)) return '';\n  return typeof body === 'string' ? body : JSON.stringify(body);\n}\n\nconst out = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const item = items[i];\n  const h = item.json.headers || {};\n  const query = item.json.query || {};\n  const testCase = query.case || h['x-test-case'] || '(unknown)';\n  if (item.json._status && item.json._status !== 200) {\n    out.push({ json: { case: testCase, passed: false, problems: ['rejected by the API key check (HTTP ' + item.json._status + ')'] } });\n    continue;\n  }\n  if (testCase.includes('-negative-')) {\n    out.push({ json: { case: testCase, passed: false, problems: ['should have been rejected by the Webhook authentication'] } });\n    continue;\n  }\n  const exp = EXPECT[testCase];\n  const problems = [];\n  const raw = await rawBody.call(this, item, i);\n\n  let payload = null;\n  const ct = (h['content-type'] || '').split(';')[0];\n  if (exp && exp.type === 'query') {\n    payload = query;\n  } else if (ct === 'application/json') {\n    try { payload = raw ? JSON.parse(raw) : item.json.body; } catch (e) { problems.push('body is not valid JSON'); }\n  } else {\n    payload = item.json.body;\n  }\n  payload = payload || {};\n  const data = payload.data || {};\n  const record = data.record || {};\n\n  if (!exp) problems.push('unknown test case ' + testCase);\n  if (!/^msg_[0-9a-f]{32}$/.test(h['webhook-id'] || '')) problems.push('webhook-id missing/invalid');\n  if (!/^\\d+$/.test(h['webhook-timestamp'] || '')) problems.push('webhook-timestamp missing');\n  if (h['x-test-case'] !== testCase) problems.push('X-Test-Case header mismatch');\n\n  let signature = 'n/a';\n  if (exp) {\n    if (exp.type === 'json' && ct !== 'application/json') problems.push('content-type ' + (ct || '-'));\n    if (exp.type === 'form' && ct !== 'application/x-www-form-urlencoded') problems.push('content-type ' + (ct || '-'));\n    if (!payload.type) problems.push('payload \"type\" missing');\n    if (exp.event && payload.type !== exp.event) problems.push('event ' + payload.type + ' != ' + exp.event);\n    if (data.module !== 'Contacts' || !data.id) problems.push('data.module / data.id missing');\n    for (const key of exp.record || []) if (!(key in record)) problems.push('record.' + key + ' missing');\n    if (exp.minFields && Object.keys(record).length < exp.minFields) problems.push('send all fields: only ' + Object.keys(record).length + ' fields');\n    for (const key of exp.relationships || []) {\n      const rel = (data.relationships || {})[key];\n      if (!rel || !rel.link || !rel.module || !rel.type || !('data' in rel)) problems.push('relationships.' + key + ' missing/incomplete');\n    }\n\n    if (exp.signature === 'standard') {\n      if (!crypto) signature = 'not verifiable (crypto module not available)';\n      else {\n        const key = Buffer.from(STANDARD_SECRET.slice(6), 'base64');\n        const signed = h['webhook-id'] + '.' + h['webhook-timestamp'] + '.' + raw;\n        const expected = 'v1,' + crypto.createHmac('sha256', key).update(signed).digest('base64');\n        signature = h['webhook-signature'] === expected ? 'valid' : 'INVALID';\n        if (signature === 'INVALID') problems.push('webhook-signature invalid');\n      }\n    } else if (exp.signature === 'hmac') {\n      if (!crypto) signature = 'not verifiable (crypto module not available)';\n      else if (!(item.binary && item.binary.data)) signature = 'not verifiable (enable Raw Body on the Webhook node)';\n      else {\n        const expected = 'sha256=' + crypto.createHmac('sha256', HMAC_SECRET).update(raw).digest('hex');\n        signature = h['x-hub-signature-256'] === expected ? 'valid' : 'INVALID';\n        if (signature === 'INVALID') problems.push('X-Hub-Signature-256 invalid');\n      }\n    }\n  }\n\n  out.push({\n    json: {\n      case: testCase,\n      passed: problems.length === 0,\n      problems,\n      event: payload.type || null,\n      contentType: ct || '-',\n      signature,\n      webhookId: h['webhook-id'],\n      record,\n      relationships: data.relationships || null,\n    },\n  });\n}\nreturn out;\n"
+      },
+      "id": "a42ee5aa-e720-4902-a7e7-9852c4fb9a9b",
+      "name": "Check request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rejects requests without the expected ?api_key= (n8n has no built-in query auth).\nreturn $input.all().map(item => {\n  item.json._status = (item.json.query || {}).api_key === 'test-api-key-123' ? 200 : 401;\n  return item;\n});"
+      },
+      "id": "cf408fe6-3354-4a39-9e4b-01768d86844f",
+      "name": "Verify api_key query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"ok\": $json._status === 200 } }}",
+        "options": {
+          "responseCode": "={{ $json._status }}"
+        }
+      },
+      "id": "f080b8af-6d26-4c4d-86ed-5bd66453744d",
+      "name": "Respond 200 / 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        470,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// OAuth 2.0 client credentials token endpoint (RFC 6749 4.4) for the test.\n// Accepts client_id / client_secret in a Basic header or in the form body.\nconst CLIENT_ID = 'suitecrm-client', CLIENT_SECRET = 'client-secret-123';\nreturn $input.all().map(item => {\n  const h = item.json.headers || {}, b = item.json.body || {};\n  let id = b.client_id, secret = b.client_secret, via = 'body';\n  if ((h.authorization || '').startsWith('Basic ')) {\n    const s = Buffer.from(h.authorization.slice(6), 'base64').toString('utf8'), i = s.indexOf(':');\n    id = decodeURIComponent(s.slice(0, i)); secret = decodeURIComponent(s.slice(i + 1)); via = 'basic';\n  }\n  const ok = b.grant_type === 'client_credentials' && id === CLIENT_ID && secret === CLIENT_SECRET;\n  return { json: {\n    status: ok ? 200 : 401,\n    body: ok ? { access_token: 'test-bearer-token', token_type: 'Bearer', expires_in: 3600, scope: b.scope || '' }\n             : { error: 'invalid_client' },\n    via,\n  } };\n});"
+      },
+      "id": "b9b01719-60cc-4224-b0a4-7e8c44b9a1d3",
+      "name": "Issue OAuth2 token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        1250
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "id": "a4d17057-a5c0-4a4e-9191-f9011e305a3f",
+      "name": "Token response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        470,
+        1250
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SuiteCRM \"Call Webhook\" test (MTS)\nReceives the 13 `[MTS Webhook Test]` workflows from SuiteCRM (create_test_workflows.php).\n\n**Create these credentials, then select them on the Webhook nodes:**\n- Basic Auth `MTS Test - Basic Auth`: user `crm`, password `test-pass`\n- Header Auth `MTS Test - API Key header`: name `X-API-Key`, value `test-api-key-123`\n- Header Auth `MTS Test - Bearer token`: name `Authorization`, value `Bearer test-bearer-token`\n- JWT Auth `MTS Test - JWT`: Passphrase, secret `mts-jwt-test-secret-2026`, algorithm HS256\n\nThen **Activate**. Result per request: node **Check request** -> `passed` / `problems` (Executions tab).",
+        "height": 380,
+        "width": 520
+      },
+      "id": "4ec6f11d-a6ea-4d9d-bb2b-7ed131f6529f",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Basic Auth (6 methods)": {
+      "main": [
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Key header": {
+      "main": [
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bearer token": {
+      "main": [
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JWT": {
+      "main": [
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OAuth2 protected (Bearer)": {
+      "main": [
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Key in query": {
+      "main": [
+        [
+          {
+            "node": "Verify api_key query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify api_key query": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 / 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond 200 / 401": {
+      "main": [
+        [
+          {
+            "node": "Check request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OAuth2 token endpoint": {
+      "main": [
+        [
+          {
+            "node": "Issue OAuth2 token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue OAuth2 token": {
+      "main": [
+        [
+          {
+            "node": "Token response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
