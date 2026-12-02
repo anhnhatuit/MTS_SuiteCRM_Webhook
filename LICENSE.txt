@@ -1,115 +1,21 @@
-COMMERCIAL SOFTWARE LICENSE AGREEMENT
-MTS Webhook
-Copyright (c) 2024-2026 Mien Trung Soft. All rights reserved.
-Website: https://mientrungsoft.com
+MIT License
 
-================================================================================
+Copyright (c) 2026 Mien Trung Soft (https://mientrungsoft.com)
 
-IMPORTANT: PLEASE READ THIS LICENSE AGREEMENT CAREFULLY BEFORE INSTALLING OR
-USING THIS SOFTWARE. BY INSTALLING, COPYING, OR OTHERWISE USING THIS SOFTWARE,
-YOU AGREE TO BE BOUND BY THE TERMS OF THIS AGREEMENT.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-================================================================================
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-1. GRANT OF LICENSE
-
-   Subject to your payment of the applicable license fee and compliance with
-   the terms of this Agreement, Mien Trung Soft grants you a non-exclusive,
-   non-transferable, limited license to install and use one (1) copy of
-   MTS Webhook (the "Software") on a single SuiteCRM installation
-   owned or operated by you (the "Licensee").
-
-2. OWNERSHIP
-
-   The Software is proprietary to Mien Trung Soft and is protected by
-   copyright law and international treaty provisions. Mien Trung Soft retains
-   all intellectual property rights in and to the Software, including but not
-   limited to all source code, object code, documentation, and associated
-   materials.
-
-3. RESTRICTIONS
-
-   You may NOT, under any circumstances:
-
-   a) Copy, reproduce, distribute, or sublicense the Software or any portion
-      thereof to any third party;
-
-   b) Sell, resell, rent, lease, or otherwise transfer rights to the Software;
-
-   c) Reverse engineer, disassemble, decompile, decrypt, or attempt to derive
-      the source code of the Software;
-
-   d) Modify, adapt, translate, or create derivative works based upon the
-      Software;
-
-   e) Remove, alter, or obscure any proprietary notices, labels, or marks on
-      the Software;
-
-   f) Use the Software to develop a competing product or service;
-
-   g) Share, publish, or make available your license key or activation
-      credentials to any third party.
-
-4. PERMITTED USES
-
-   You may:
-
-   a) Install and use the Software on a single production SuiteCRM instance;
-
-   b) Make one (1) backup copy of the Software solely for archival purposes;
-
-   c) Transfer the Software to a replacement server, provided it is removed
-      from the original server and used only on a single instance at any time.
-
-5. SUPPORT AND UPDATES
-
-   Support and software updates are provided according to the terms of your
-   purchased subscription plan. Mien Trung Soft reserves the right to modify
-   or discontinue support at any time with reasonable notice.
-
-6. DISCLAIMER OF WARRANTIES
-
-   THE SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. MIEN TRUNG SOFT
-   DOES NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE OR UNINTERRUPTED.
-
-7. LIMITATION OF LIABILITY
-
-   IN NO EVENT SHALL MIEN TRUNG SOFT BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
-   SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
-   TO, LOSS OF PROFITS, DATA, OR BUSINESS INTERRUPTION) ARISING OUT OF OR IN
-   CONNECTION WITH THE USE OR INABILITY TO USE THE SOFTWARE, EVEN IF MIEN
-   TRUNG SOFT HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
-
-   IN NO EVENT SHALL MIEN TRUNG SOFT'S TOTAL LIABILITY EXCEED THE LICENSE FEE
-   PAID BY YOU FOR THE SOFTWARE IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM.
-
-8. TERMINATION
-
-   This license is effective until terminated. Your rights under this Agreement
-   will terminate automatically without notice if you fail to comply with any
-   term of this Agreement. Upon termination, you must immediately cease all use
-   of the Software and destroy all copies in your possession.
-
-9. GOVERNING LAW
-
-   This Agreement shall be governed by and construed in accordance with the
-   laws of Vietnam, without regard to its conflict of law provisions.
-
-10. ENTIRE AGREEMENT
-
-    This Agreement constitutes the entire agreement between you and Mien Trung
-    Soft relating to the Software and supersedes all prior or contemporaneous
-    understandings, communications, or agreements, written or oral, regarding
-    the Software.
-
-================================================================================
-
-For licensing inquiries, support, or to report unauthorized use, please contact:
-
-  Mien Trung Soft
-  Website : https://mientrungsoft.com
-  Email   : support@mientrungsoft.com
-
-================================================================================
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

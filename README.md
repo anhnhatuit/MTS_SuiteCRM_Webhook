@@ -1,6 +1,6 @@
 # SuiteCRM Webhook – "Call Webhook" Action for AOW Workflows (n8n, Zapier, Make, any API)
 
-**MTS Webhook** is a free SuiteCRM add-on that adds a **Call Webhook** action to SuiteCRM AOW Workflows.
+**MTS Webhook** is a free, open-source (MIT) SuiteCRM add-on that adds a **Call Webhook** action to SuiteCRM AOW Workflows.
 When a workflow runs, it sends the record, and related records if you choose them, to any HTTP endpoint:
 **n8n, Zapier, Make (Integromat), Power Automate** or your own REST API. You set it up with field pickers,
 the same way as the other workflow actions, with no code.
@@ -10,6 +10,7 @@ SuiteCRM consulting, implementation and plugins.
 
 [![Download](https://img.shields.io/github/v/release/anhnhatuit/MTS_SuiteCRM_Webhook?label=download)](https://github.com/anhnhatuit/MTS_SuiteCRM_Webhook/releases)
 [![SuiteCRM 8](https://img.shields.io/badge/SuiteCRM-8.x-1565c0)](https://suitecrm.com)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE.txt)
 [![Donate via PayPal](https://img.shields.io/badge/donate-PayPal-0070ba)](https://paypal.me/nhatthieu)
 
 ![SuiteCRM workflow "Call Webhook" action: endpoint URL, JSON payload fields and related records](docs/images/call-webhook-request-payload.png)
@@ -195,7 +196,8 @@ Thank you for supporting free SuiteCRM tools! ⭐ Starring the repository also h
 
 ## License
 
-See [LICENSE.txt](LICENSE.txt).
+MTS Webhook is open source under the [MIT License](LICENSE.txt): free to use, modify and distribute, including in
+commercial and client projects. Please keep the copyright notice.
 
 ---
 

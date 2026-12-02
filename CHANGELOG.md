@@ -2,7 +2,7 @@
 
 ## 1.0.0 — 2026-12-02
 
-First public release.
+First public release, under the MIT License.
 
 - "Call Webhook" AOW workflow action: 7 HTTP methods, payload in body / query string / none, JSON or form-urlencoded.
 - Standard envelope `{type, timestamp, data}`; chosen fields with JSON keys or "Send all fields"; related records with
