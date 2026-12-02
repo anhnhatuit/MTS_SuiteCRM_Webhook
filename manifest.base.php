@@ -14,7 +14,7 @@ $manifest = [
     'name'            => 'MTS Webhook',
     'published_date'  => '2026-12-02',
     'type'            => 'module',
-    'version'         => '1.1.0',
+    'version'         => '1.0.0',
 ];
 
 $installdefs = [

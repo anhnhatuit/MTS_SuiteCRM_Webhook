@@ -1,11 +1,11 @@
 #!/bin/bash
 # Copy the MTS Webhook files from a SuiteCRM 8 instance into this package.
-# Usage: ./sync_from_instance.sh [/path/to/suitecrm8]   (default below)
+# Usage: ./sync_from_instance.sh /path/to/suitecrm8
 # The credential encryption key (custom/include/MTS_Webhook/encryption_key.php) is instance-specific
 # and is NEVER copied.
 set -euo pipefail
 
-INSTANCE="${1:-/Users/apple/WorkSpace/Personal/SourceCode/suitecrm8}"
+INSTANCE="${1:?Usage: $0 /path/to/suitecrm8}"
 SRC="$INSTANCE/public/legacy"
 PKG="$(cd "$(dirname "$0")" && pwd)"
 

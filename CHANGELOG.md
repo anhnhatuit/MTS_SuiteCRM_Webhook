@@ -1,13 +1,8 @@
 # Changelog
 
-## 1.1.0 — 2026-12-02
+## 1.0.0 — 2026-12-02
 
-- License check removed: the action always sends, no license key or SuiteCRM Store validation needed.
-- Removed the license module (`modules/MTS_Webhook`, Admin → MTS Webhook → License link); one package per release.
-
-## 1.0.0 — 2026-09-27
-
-First release.
+First public release.
 
 - "Call Webhook" AOW workflow action: 7 HTTP methods, payload in body / query string / none, JSON or form-urlencoded.
 - Standard envelope `{type, timestamp, data}`; chosen fields with JSON keys or "Send all fields"; related records with
