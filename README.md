@@ -1,49 +1,202 @@
-# MTS Webhook
+# SuiteCRM Webhook – "Call Webhook" Action for AOW Workflows (n8n, Zapier, Make, any API)
 
-"Call Webhook" action for SuiteCRM AOW Workflows: when a workflow fires, send the record (and related
-records) to any HTTP endpoint — n8n, Zapier, Make, or your own API.
+**MTS Webhook** is a free SuiteCRM add-on that adds a **Call Webhook** action to SuiteCRM AOW Workflows.
+When a workflow runs, it sends the record, and related records if you choose them, to any HTTP endpoint:
+**n8n, Zapier, Make (Integromat), Power Automate** or your own REST API. You set it up with field pickers,
+the same way as the other workflow actions, with no code.
+
+Published by **[Mien Trung Soft](https://mientrungsoft.com/?utm_source=github&utm_medium=readme&utm_campaign=mts_webhook)**:
+SuiteCRM consulting, implementation and plugins.
+
+[![Download](https://img.shields.io/github/v/release/anhnhatuit/MTS_SuiteCRM_Webhook?label=download)](https://github.com/anhnhatuit/MTS_SuiteCRM_Webhook/releases)
+[![SuiteCRM 8](https://img.shields.io/badge/SuiteCRM-8.x-1565c0)](https://suitecrm.com)
+[![Donate via PayPal](https://img.shields.io/badge/donate-PayPal-0070ba)](https://paypal.me/nhatthieu)
+
+![SuiteCRM workflow "Call Webhook" action: endpoint URL, JSON payload fields and related records](docs/images/call-webhook-request-payload.png)
+
+---
+
+## Why a webhook action for SuiteCRM?
+
+"How do I call an external API or webhook from a SuiteCRM workflow?" comes up often on the SuiteCRM forums.
+AOW Workflows can send emails, create records and modify records, but they have no built-in action for HTTP requests.
+MTS Webhook adds that action, so SuiteCRM can trigger your automations whenever a record is created or updated
+or matches a scheduled condition.
+
+Typical uses:
+
+- **SuiteCRM → n8n**: start an n8n workflow when a Lead, Contact, Opportunity or Case changes.
+- **SuiteCRM → Zapier / Make**: sync records to Google Sheets, Slack, Mailchimp, accounting tools and more.
+- **SuiteCRM → your API**: push data to an ERP, a data warehouse or a custom backend, with signed, authenticated requests.
 
 ## Features
 
-- **Methods**: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS; payload in body, query string or none (HEAD never has a body).
-- **Payload** (JSON or form-urlencoded):
-  `{"type": "<event>", "timestamp": "<ISO 8601 UTC>", "data": {"module", "id", "record": {...}, "relationships": {...}}}`
-  - `record`: only the chosen fields (Field → JSON key), or every field when "Send all fields" is ticked — never all by default.
-  - `relationships`: per relationship `{"link", "relationship", "module", "type": "one"|"many", "data"}` with `id` + chosen fields (max 100 records).
-  - relate fields → `{"id", "name"}`, dates → ISO 8601.
-- **Headers**: `webhook-id` / `webhook-timestamp` (idempotency), `X-Webhook-Event`, custom header rows.
-- **Signatures**: Standard Webhooks (`webhook-signature: v1,…`, `whsec_` secrets) or HMAC-SHA256 header (GitHub style).
-- **Authentication**: Basic, Digest, NTLM, Bearer / JWT, API key (header or query), OAuth 2.0 client credentials
-  (token fetched and cached), optional client certificate (mTLS).
-- **Credentials encrypted at rest** (AES-256-GCM). The key is generated on first use in
-  `custom/include/MTS_Webhook/encryption_key.php` — **include it in backups**; it is not removed on uninstall.
-  The edit form never shows a saved secret.
-- Result per run in the workflow's *Processed* subpanel: 2xx = Complete, anything else = Failed (details in suitecrm.log).
+### Request
+- HTTP methods: **GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS**
+- **JSON** or **form-urlencoded** body; payload in the body, in the query string (useful for GET) or not sent at all
+- Custom event type (e.g. `contact.synced`); by default `<module>.created` / `<module>.updated`
+- Custom header rows
 
-## Package layout
+### Payload
+- You choose the fields and the JSON key for each one. **Nothing is sent unless you pick it.** A separate
+  "Send all fields" option is available for trusted endpoints, and password fields are never sent.
+- **Related records**: pick a relationship (e.g. Account, Opportunities) and the fields you need from it
+  (up to 100 records per relationship)
+- Relate fields are sent as `{id, name}`; dates are sent as ISO 8601 (UTC)
 
-| Path | Installed to |
-|------|--------------|
-| `custom/modules/AOW_Actions/actions/actionMTS_Webhook.{php,js,css}`, `MTS_WebhookSecrets.php` | same path |
-| `custom/Extension/...` (action registration, labels EN/DE, encryption hook) | same path |
-| `scripts/` | post install / uninstall (Quick Repair) |
-| `tests/` | **not in the zip** — development tools |
+```json
+{
+  "type": "contacts.updated",
+  "timestamp": "2026-09-27T09:16:31Z",
+  "data": {
+    "module": "Contacts",
+    "id": "009386e7-...",
+    "record": {
+      "firstName": "Carol",
+      "lastName": "Windom",
+      "email": "carol@example.com",
+      "account": { "id": "a1bf1149-...", "name": "JAB Funds Ltd." }
+    },
+    "relationships": {
+      "opportunities": {
+        "link": "opportunities",
+        "relationship": "opportunities_contacts",
+        "module": "Opportunities",
+        "type": "many",
+        "data": [
+          { "id": "d791fd2a-...", "title": "JAB Funds Ltd. - 500 units", "amount": "5000", "closeDate": "2026-04-01" }
+        ]
+      }
+    }
+  }
+}
+```
 
-## Development workflow
+### Authentication
+- Basic, Digest, NTLM
+- Bearer token / JWT
+- API key in a header or in the query string
+- **OAuth 2.0 client credentials**: the token is fetched from your token URL and cached until it expires
+- Optional **client certificate (mTLS)**, combinable with any of the above
 
-1. Change the files in the instance (`suitecrm8/public/legacy/...`).
-2. Run the tests in the instance: `php custom/modules/AOW_Actions/actions/MTS_Webhook_tests/run_tests.php` (needs python3 + openssl).
-3. `./sync_from_instance.sh [/path/to/suitecrm8]` — copies all package files (never the encryption key).
-4. Bump `version` + `published_date` in `manifest.base.php`, add a `CHANGELOG.md` entry.
-5. `php build.php` → `MTS_Webhook_<version>.zip`.
+### Security
+- `webhook-id` and `webhook-timestamp` headers on every request, so the receiver can drop duplicates
+- Optional payload signing: **[Standard Webhooks](https://www.standardwebhooks.com/)** (`webhook-signature`,
+  compatible with Svix-style verification) or an **HMAC-SHA256 header** (GitHub style, `sha256=<hex>`)
+- Credentials (passwords, tokens, secrets) are **encrypted at rest with AES-256-GCM**. A saved secret is never
+  shown in the form again.
+- Redirects are not followed, and only `http`/`https` URLs are allowed
 
-## Tests (`tests/MTS_Webhook_tests`)
+### Result
+- A 2xx response marks the action *Complete* in the workflow's *Process Audit* list. Any other response marks it
+  *Failed*, and the details are written to `suitecrm.log`.
 
-Copy the folder to `public/legacy/custom/modules/AOW_Actions/actions/MTS_Webhook_tests/` of a dev instance.
+## Requirements
 
-- `run_tests.php` — end-to-end suite against `mock_server.py` (payload, relationships, signatures, all auth types incl.
-  Digest/NTLM/mTLS/OAuth2, encryption, errors). CLI only.
-- `create_test_workflows.php --url=https://<n8n>/webhook` — 13 `[MTS Webhook Test]` workflows (Contacts, trigger:
-  save a Contact with Last Name "Webhook Test"); `--delete` removes them.
-- `n8n_suitecrm_webhook_test.json` — importable n8n workflow (one endpoint per auth type + "Check request" node).
-  Credentials to create in n8n are listed in its sticky note.
+- **SuiteCRM 8.x**, tested on 8.10.2. The action runs in the AOW Workflows module of the legacy layer.
+- PHP with the `curl` and `openssl` extensions (standard in SuiteCRM installs)
+- Admin access to *Module Loader*
+
+## Installation
+
+1. Download `MTS_Webhook_<version>.zip` from the [Releases page](https://github.com/anhnhatuit/MTS_SuiteCRM_Webhook/releases).
+2. In SuiteCRM, go to **Admin → Module Loader**, upload the ZIP and click **Install**.
+   The installer runs a Quick Repair and Rebuild for you.
+3. Open **Workflows**, create or edit a workflow, and add an action of type **Call Webhook**.
+
+> **Back up the encryption key.** On first use the add-on creates
+> `public/legacy/custom/include/MTS_Webhook/encryption_key.php`. Include it in your backups. Without it, the saved
+> credentials can no longer be decrypted and must be entered again. Uninstalling the add-on does not delete it.
+
+## Quick start: SuiteCRM → n8n
+
+**1. Create the receiver in n8n.** Add a **Webhook** node (HTTP method POST), optionally with Header Auth
+(e.g. `X-API-Key`), activate the workflow and copy its production URL.
+
+**2. Create the workflow in SuiteCRM.** Go to **Admin → Workflow Manager → Create**, choose the module (e.g.
+*Contacts*), set *Run* to *Only On Save* and add conditions if needed.
+
+**3. Add the "Call Webhook" action.** Under *Actions*, click **Add Action**, select **Call Webhook**, then:
+- paste the n8n URL and choose the method (POST) and content type (JSON);
+- under *Payload*, add the fields to send and the JSON key for each one, e.g. `first_name → firstName`, `email1 → email`;
+- under *Related Records*, add relationships such as *Accounts* or *Opportunities* and choose their fields.
+
+The form looks like the screenshot at the top of this page.
+
+**4. Set authentication and signing.** Pick the authentication type that your endpoint expects (here: API key in
+the `X-API-Key` header), add custom headers if needed and, optionally, a **Standard Webhooks** signature with a
+secret. Saved secrets are stored encrypted and are not shown again.
+
+![Call Webhook authentication, custom headers and Standard Webhooks signature settings](docs/images/call-webhook-auth-signature.png)
+
+**5. Save and test.** Save the workflow, then create or edit a Contact. The request arrives in n8n. Each run is
+listed in the workflow's **Process Audit** subpanel: *Complete* for a 2xx response, *Failed* otherwise (details
+in `suitecrm.log`).
+
+![Workflow Process Audit subpanel showing completed webhook calls](docs/images/workflow-process-audit.png)
+
+### Verifying the signature (Node.js)
+
+```js
+const crypto = require('crypto');
+// Standard Webhooks: "v1," + base64(HMAC-SHA256(key, `${id}.${timestamp}.${rawBody}`))
+// A secret that starts with "whsec_" is base64-decoded first.
+function verify(secret, headers, rawBody) {
+  const key = secret.startsWith('whsec_') ? Buffer.from(secret.slice(6), 'base64') : secret;
+  const signed = `${headers['webhook-id']}.${headers['webhook-timestamp']}.${rawBody}`;
+  const expected = 'v1,' + crypto.createHmac('sha256', key).update(signed).digest('base64');
+  return headers['webhook-signature'] === expected;
+}
+```
+
+## FAQ
+
+**Can SuiteCRM send webhooks without this add-on?**
+Not from AOW Workflows. You would need custom code, such as a logic hook. MTS Webhook gives you a configurable
+workflow action instead.
+
+**Does it work with Zapier and Make?**
+Yes. Use the "Catch Hook" URL (Zapier) or the "Custom webhook" URL (Make) as the webhook URL.
+
+**Is the webhook sent in the background?**
+It runs where the workflow runs. With *On Save* the request is sent while the record is saved (10-second
+timeout). With *Only in the Scheduler* it is sent by the SuiteCRM cron job.
+
+**Does it modify SuiteCRM core files?**
+No. Everything is installed under `custom/` through the Extension Framework, and it is upgrade-safe.
+
+**Is it really free?**
+Yes, there is no license key and no feature limit. If it saves you time, please consider a
+[donation](#support-the-project).
+
+## Commercial plugins & services
+
+Need more for SuiteCRM? Mien Trung Soft builds SuiteCRM plugins (Kanban, Email Client, Sales Path, Organisation
+Chart, Field Access Control, AI tools and more) and provides SuiteCRM implementation, customization and integration
+services.
+
+- 🛒 **Plugin store:** [store.mientrungsoft.com](https://store.mientrungsoft.com/?utm_source=github&utm_medium=readme&utm_campaign=mts_webhook)
+- 🌐 **Website:** [mientrungsoft.com](https://mientrungsoft.com/?utm_source=github&utm_medium=readme&utm_campaign=mts_webhook)
+
+## Contact
+
+- 📧 Email: [anhnhatuit@gmail.com](mailto:anhnhatuit@gmail.com)
+- 📞 Phone / Zalo / WhatsApp: [+84 973 131 884](https://wa.me/84973131884)
+- 🐞 Bugs and feature requests: [GitHub Issues](https://github.com/anhnhatuit/MTS_SuiteCRM_Webhook/issues).
+  Please include your SuiteCRM and PHP versions, the workflow configuration and the relevant lines from `suitecrm.log`.
+
+## Support the project
+
+MTS Webhook is free. If it saves you time or money, a donation helps keep it maintained:
+
+[![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-0070ba?style=for-the-badge&logo=paypal)](https://paypal.me/nhatthieu)
+
+Thank you for supporting free SuiteCRM tools! ⭐ Starring the repository also helps other SuiteCRM users find it.
+
+## License
+
+See [LICENSE.txt](LICENSE.txt).
+
+---
+
+*Developers: see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the package layout, build steps and the test suite.*

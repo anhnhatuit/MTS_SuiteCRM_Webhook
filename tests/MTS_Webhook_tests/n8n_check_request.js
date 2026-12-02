@@ -62,6 +62,17 @@ for (let i = 0; i < items.length; i++) {
   } else {
     payload = item.json.body;
   }
+  // Form bodies use PHP-style keys ("data[record][lastName]"); some n8n versions keep them flat.
+  if (payload && !payload.data && Object.keys(payload).some(k => k.includes('['))) {
+    const nested = {};
+    for (const [key, value] of Object.entries(payload)) {
+      const parts = key.replace(/\]/g, '').split('[');
+      let node = nested;
+      parts.slice(0, -1).forEach(p => { node = node[p] = node[p] || {}; });
+      node[parts[parts.length - 1]] = value;
+    }
+    payload = nested;
+  }
   payload = payload || {};
   const data = payload.data || {};
   const record = data.record || {};

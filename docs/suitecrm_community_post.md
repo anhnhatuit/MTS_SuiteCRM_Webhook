@@ -76,7 +76,7 @@ Example payload:
 
 **Result**
 
-- A 2xx response marks the action *Complete* in the workflow's Processed list; anything else marks it *Failed*, with details in the log
+- A 2xx response marks the action *Complete* in the workflow's Process Audit list; anything else marks it *Failed*, with details in the log
 
 ## Getting it
 
